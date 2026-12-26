@@ -13,6 +13,7 @@
   <a href="#demo"><b>Demo</b></a> ·
   <a href="#how-it-works"><b>How it works</b></a> ·
   <a href="#kinematics"><b>Kinematics</b></a> ·
+  <a href="#matlab-and-the-robotics-toolbox"><b>MATLAB</b></a> ·
   <a href="#build-it"><b>Build it</b></a> ·
   <a href="docs/project-report.pdf"><b>Report</b></a>
 </p>
@@ -23,7 +24,7 @@ A low-cost robotic arm with four servo joints, each controlled live by its own k
 
 ### Watch the walkthrough (1 min)
 
-<p align="center"><a href="https://cdn.jsdelivr.net/gh/Mubeen220/4-DOF-Robotic-Arm-MATLAB-Kinematics-Arduino-Hardware-Control@main/media/videos/robotic-arm-walkthrough.mp4"><img src="docs/images/video-poster.jpg" width="100%" alt="Play the captioned walkthrough video"></a></p>
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/Mubeen220/4-DOF-Robotic-Arm-MATLAB-Kinematics-Arduino-Hardware-Control@main/media/videos/robotic-arm-demo.mp4"><img src="docs/images/video-poster.jpg" width="100%" alt="Play the captioned walkthrough video"></a></p>
 
 It has on-screen captions and no sound. The 43-second hardware clip is [here](https://cdn.jsdelivr.net/gh/Mubeen220/4-DOF-Robotic-Arm-MATLAB-Kinematics-Arduino-Hardware-Control@main/media/videos/hardware-demo.mp4).
 
@@ -84,16 +85,57 @@ $$x = r\cos\theta_1 \qquad y = r\sin\theta_1 \qquad z = 145 + 90\sin\theta_2 + 1
 
 For θ = (10°, 15°, 20°, 25°), the tool is at **x = 204.7, y = 36.1, z = 286.5 mm**. The MATLAB script also calculates the position Jacobian, which links joint speeds to tool speed.
 
+## MATLAB and the Robotics Toolbox
+
+The arm was simulated in MATLAB with Peter Corke's [Robotics Toolbox](https://petercorke.com/toolboxes/robotics-toolbox/), which builds a robot from its Denavit–Hartenberg table, calculates its pose and draws it in 3D.
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/images/toolbox-plot.png" width="100%" alt="Robotics Toolbox 3D plot of the arm in MATLAB"><br><b>The arm in the Robotics Toolbox</b><br>MATLAB plot from the project</td>
+    <td align="center" width="50%"><img src="docs/images/model-animation.gif" width="100%" alt="Animated 3D model of the arm with live joint angles and tool position"><br><b>The same model in motion</b><br>Animation drawn in Python from the same DH table</td>
+  </tr>
+</table>
+
+The whole model takes a few lines:
+
+```matlab
+L(1) = Link([0 145   0 pi/2]);   % base        [theta d a alpha]
+L(2) = Link([0   0  90    0]);   % shoulder
+L(3) = Link([0   0 108    0]);   % elbow
+L(4) = Link([0   0  65    0]);   % wrist
+arm  = SerialLink(L, 'name', '4-DOF arm');
+
+q = deg2rad([10 15 20 25]);      % the toolbox expects radians
+T = arm.fkine(q)                 % tool pose
+arm.plot(q)                      % 3D view
+```
+
+| Toolbox function | What it does here |
+|---|---|
+| `Link` | Describes one joint and link from a row of the DH table |
+| `SerialLink` | Joins the four links into one robot |
+| `fkine` | Calculates the tool pose from the joint angles |
+| `plot` | Draws the arm in 3D |
+
 <details>
-<summary><b>Correction to the original report</b></summary>
+<summary><b>More MATLAB plots: early versions of the model</b></summary>
 
-The report and the first version of the script give the position as (191.2, 124.0, 137.5). The joint angles were written in degrees, but the Robotics Toolbox reads angles in radians, so that result belongs to a different pose. Reading the same numbers as radians reproduces the old matrix to four decimals. The script now converts the angles. The Jacobian in the report should also be replaced by the one in the script.
-
-| Original toolbox plot | Original output |
+| View 1 | View 2 |
 |:---:|:---:|
-| <img src="docs/archive/original-toolbox-plot.png" width="380" alt="Original toolbox plot"> | <img src="docs/archive/original-toolbox-output.png" width="380" alt="Original output matrix"> |
+| <img src="docs/images/toolbox-early-view-1.png" width="400" alt="Early toolbox model, first view"> | <img src="docs/images/toolbox-early-view-2.png" width="400" alt="Early toolbox model, second view"> |
 
-The corrected position and Jacobian were checked with an independent calculation in Python. The updated script itself has not yet been run in MATLAB.
+These use earlier link dimensions than the final model.
+
+</details>
+
+<details>
+<summary><b>Degrees and radians: a correction to the report</b></summary>
+
+<p align="center"><img src="docs/images/toolbox-output.png" width="420" alt="Original fkine output in MATLAB"></p>
+
+This is the original `fkine` output, and the plot above shows the same pose. The angles 10, 15, 20 and 25 were meant as degrees, but the toolbox read them as radians, which gave (191.2, 124.0, 137.5). With `deg2rad`, the position is (204.7, 36.1, 286.5) mm.
+
+Both results were reproduced with an independent calculation in Python. The updated script itself has not yet been run in MATLAB. The Jacobian in the report should also be replaced by the one in the script.
 
 </details>
 
@@ -139,7 +181,7 @@ You also need cardboard, a breadboard and a 5 V supply for the servos.
 ├── docs/
 │   ├── project-report.pdf
 │   ├── images/            # Photos, diagrams and demo GIFs
-│   └── archive/           # Early plots and an unused Bluetooth wiring idea
+│   └── archive/           # An unused Bluetooth wiring idea
 └── media/videos/          # Captioned walkthrough and hardware clip
 ```
 
