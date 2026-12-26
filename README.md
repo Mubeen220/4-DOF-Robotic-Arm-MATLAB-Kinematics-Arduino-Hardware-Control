@@ -25,7 +25,7 @@ A low-cost robotic arm with four servo joints, each controlled live by its own k
 
 <p align="center"><a href="https://cdn.jsdelivr.net/gh/Mubeen220/4-DOF-Robotic-Arm-MATLAB-Kinematics-Arduino-Hardware-Control@main/media/videos/robotic-arm-walkthrough.mp4"><img src="docs/images/video-poster.jpg" width="100%" alt="Play the captioned walkthrough video"></a></p>
 
-It has on-screen captions and no sound. The uncut 43-second hardware clip is [here](https://cdn.jsdelivr.net/gh/Mubeen220/4-DOF-Robotic-Arm-MATLAB-Kinematics-Arduino-Hardware-Control@main/media/videos/hardware-demo.mp4).
+It has on-screen captions and no sound. The 43-second hardware clip is [here](https://cdn.jsdelivr.net/gh/Mubeen220/4-DOF-Robotic-Arm-MATLAB-Kinematics-Arduino-Hardware-Control@main/media/videos/hardware-demo.mp4).
 
 ### Quick look
 
